@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e6f0ff">
+  <title>Мой день — питание в школе</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="menu-data.js" defer></script>
+  <script src="shop-products.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="page-header">
+    <div class="page-width header-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Мой день</div>
+      <nav class="page-nav" aria-label="Разделы">
+        <button type="button" data-screen="energy" aria-controls="energy-screen" aria-current="page">Расчёт</button>
+        <button type="button" data-screen="menu" aria-controls="menu-screen">Каталог</button>
+        <button type="button" data-screen="recommendations" aria-controls="recommendations-screen" aria-describedby="recommendations-hint" disabled>Рекомендации</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-width">
+    <section id="energy-screen" class="energy-screen" aria-labelledby="energy-title">
+      <div class="summary energy-hero">
+        <div class="summary-copy">
+          <p class="menu-day">Питание в школе</p>
+          <h1 id="energy-title" tabindex="-1">Сколько энергии мне нужно?</h1>
+          <p class="hero-description">Оцени потребность за день, затем посмотри, сколько энергии дают блюда из школьного меню.</p>
+        </div>
+      </div>
+
+      <div class="energy-layout">
+        <form class="energy-form" id="energy-form" method="dialog">
+          <h2>Параметры расчёта</h2>
+          <div class="input-grid">
+            <div class="profile-field">
+              <label for="profile-age">Возраст, лет</label>
+              <input id="profile-age" name="age" type="number" inputmode="numeric" placeholder="Например, 14" aria-describedby="age-note" required>
+              <small class="field-note" id="age-note"></small>
+            </div>
+            <div class="profile-field">
+              <label for="profile-sex">Пол для формулы</label>
+              <select id="profile-sex" name="sex" aria-describedby="sex-note" required>
+                <option value="">Выбери вариант</option>
+                <option value="female">Женский</option>
+                <option value="male">Мужской</option>
+              </select>
+              <small class="field-note" id="sex-note" hidden></small>
+            </div>
+            <div class="profile-field">
+              <label for="profile-height">Рост, см</label>
+              <input id="profile-height" name="height" type="number" inputmode="decimal" placeholder="Например, 160" aria-describedby="height-note" required>
+              <small class="field-note" id="height-note"></small>
+            </div>
+            <div class="profile-field">
+              <label for="profile-weight">Масса тела, кг</label>
+              <input id="profile-weight" name="weight" type="number" inputmode="decimal" placeholder="Например, 50" aria-describedby="weight-note" required>
+              <small class="field-note" id="weight-note"></small>
+            </div>
+            <div class="profile-field activity-field">
+              <label for="profile-activity">Обычная физическая активность</label>
+              <select id="profile-activity" name="activity" aria-describedby="activity-note" required>
+                <option value="">Выбери уровень</option>
+                <option value="inactive">Мало двигаюсь в течение дня</option>
+                <option value="low">Немного хожу пешком или играю на улице</option>
+                <option value="active">Много двигаюсь или регулярно тренируюсь</option>
+                <option value="very">Много двигаюсь и часто интенсивно тренируюсь</option>
+              </select>
+              <small class="field-note" id="activity-note" hidden></small>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="action-primary" id="calculate-energy">Рассчитать</button>
+            <button type="button" class="action-secondary" id="show-example">Попробовать на примере</button>
+          </div>
+          <p class="screen-reader" id="form-error" role="alert"></p>
+        </form>
+
+        <section class="estimate-panel" aria-labelledby="estimate-title">
+          <h2 id="estimate-title">Оценка на сутки</h2>
+          <div class="estimate-output" id="estimate-output" aria-live="polite">
+            <p id="estimate-hint">Заполни поля или попробуй на примере.</p>
+            <p id="estimate-result" class="estimate-value" hidden>≈ <span id="estimate-number"></span> <small>ккал</small></p>
+          </div>
+          <p class="estimate-note">Примерный ориентир. Результат зависит от того, как ты оценил свою активность.</p>
+          <button type="button" class="action-secondary" id="continue-to-menu">Открыть каталог блюд <span aria-hidden="true">→</span></button>
+          <a class="method-link" href="https://www.nationalacademies.org/read/26818/chapter/7" target="_blank" rel="noopener noreferrer">Методика расчёта · National Academies</a>
+        </section>
+      </div>
+    </section>
+
+    <section id="menu-screen" aria-labelledby="page-title" hidden>
+    <section class="summary" id="menu-hero" data-meal="breakfast" aria-labelledby="page-title">
+      <div class="meal-scenes" aria-hidden="true">
+        <div class="meal-art" data-cover="breakfast"><div class="meal-art-image"></div></div>
+        <div class="meal-art" data-cover="lunch"><div class="meal-art-image"></div></div>
+        <div class="meal-art" data-cover="snack"><div class="meal-art-image"></div></div>
+      </div>
+      <div class="meal-light-wash" aria-hidden="true"></div>
+      <div class="meal-light-pass" aria-hidden="true"></div>
+      <div class="summary-copy">
+        <h1 id="page-title" tabindex="-1">Каталог школьных блюд</h1>
+        <div class="summary-total">
+          <div class="total-label">По выбранным порциям за день</div>
+          <div class="total-value"><span id="total">0</span> <span class="total-unit">ккал</span></div>
+          <div class="total-label" id="partial-total" hidden>Для части порций ккал не указаны</div>
+        </div>
+        <p class="menu-estimate" id="menu-estimate" hidden>Оценка на сутки · ≈ <span id="menu-estimate-number"></span> ккал</p>
+      </div>
+    </section>
+    <div class="menu-controls">
+      <label for="dish-category">Категория
+        <select id="dish-category">
+          <option value="">Все блюда</option>
+        </select>
+      </label>
+      <label for="dish-search">Поиск по каталогу
+        <input id="dish-search" type="search" placeholder="Например, макароны" autocomplete="off" aria-controls="menu-list">
+      </label>
+    </div>
+    <div class="meal-switcher" role="group" aria-label="Приём пищи">
+      <button type="button" data-meal-choice="breakfast" aria-pressed="true">Завтрак</button>
+      <button type="button" data-meal-choice="lunch" aria-pressed="false">Обед</button>
+      <button type="button" data-meal-choice="snack" aria-pressed="false">Полдник</button>
+    </div>
+
+    <div class="meal-layout">
+      <section aria-labelledby="menu-title">
+        <div class="menu-heading">
+          <h2 id="menu-title">Добавить <span id="active-meal">на завтрак</span></h2>
+          <p>Вес и ккал указаны по примерному школьному рациону.</p>
+          <p id="search-status" role="status"></p>
+        </div>
+        <ul class="menu-list" id="menu-list"></ul>
+      </section>
+
+      <div class="plate-column">
+      <section class="plate" aria-labelledby="plate-title">
+        <div class="plate-heading">
+          <h2 id="plate-title" tabindex="-1">Моя тарелка</h2>
+          <span class="plate-count" id="plate-count" hidden></span>
+        </div>
+        <div class="plate-empty" id="plate-empty">
+          <img class="empty-plate-image" src="assets/empty-plate.webp" alt="" width="90" height="90">
+          <p>Тарелка пока пуста</p>
+          <small>Выбери блюдо в каталоге. Здесь можно изменить порцию или убрать его.</small>
+        </div>
+        <div class="plate-groups" id="plate-groups"></div>
+      </section>
+      <button class="day-summary-button" id="open-day-summary" type="button" aria-describedby="recommendations-hint" disabled>
+        <span>
+          <strong id="day-summary-action">Всё добавил</strong>
+          <small id="recommendations-hint">Добавь блюда, которые уже съел</small>
+        </span>
+        <span class="day-summary-arrow" aria-hidden="true">→</span>
+      </button>
+      </div>
+    </div>
+
+    <footer>Данные о порциях взяты из примерного рациона Лепельского района, 2026/27. Подача и калорийность могут меняться в зависимости от рецепта. Фото — иллюстрации подачи.</footer>
+    <button class="plate-jump" id="plate-jump" type="button" aria-controls="plate-groups" hidden>
+      <span>Моя тарелка</span>
+      <span id="plate-jump-total"></span>
+    </button>
+    <div class="screen-reader" id="status" role="status"></div>
+    </section>
+
+  <section class="day-summary-screen" id="recommendations-screen" aria-labelledby="day-summary-title" hidden>
+    <header class="day-summary-header">
+      <div>
+        <h1 id="day-summary-title" tabindex="-1">Твой рацион за день</h1>
+        <p>Посмотри, что дают выбранные порции и как они соотносятся с ориентирами на день.</p>
+      </div>
+      <button class="day-summary-edit" type="button" data-screen="menu">Изменить блюда</button>
+    </header>
+    <div class="day-summary-body">
+      <div class="day-workspace">
+      <section class="day-overview" aria-label="Итоги и план">
+      <div class="day-summary-note" id="day-summary-profile" hidden>
+        <p>Рассчитай потребность в энергии, чтобы увидеть ориентиры для сравнения.</p>
+        <button id="day-summary-calculate" class="action-secondary" type="button">Перейти к расчёту</button>
+      </div>
+      <p class="day-summary-note" id="day-summary-partial" hidden>Для части порций есть пропуски в данных. По таким показателям здесь видна только известная сумма.</p>
+      <p class="day-summary-note" id="day-summary-plan" hidden>Шкалы показывают съеденное вместе с запланированными продуктами.</p>
+      <div class="day-nutrients" id="day-nutrients"></div>
+      <section class="day-produce" aria-labelledby="day-produce-title">
+        <h3 id="day-produce-title">Фрукты, ягоды и овощи</h3>
+        <p id="day-produce-total"></p>
+        <p id="day-produce-guide">Ориентир ВОЗ с 10 лет — не менее 400 г овощей и фруктов вместе. Например, 200 г фруктов и ягод плюс 200 г овощей.</p>
+      </section>
+      <section class="day-summary-advice" aria-labelledby="day-advice-title">
+        <h3 id="day-advice-title">На что посмотреть при следующем выборе</h3>
+        <p id="day-summary-advice"></p>
+      </section>
+      </section>
+      <section class="day-store" aria-labelledby="day-store-title">
+        <div class="store-heading">
+          <h2 id="day-store-title">Продукты из магазина</h2>
+          <p>Подбери следующую порцию. Продукты в плане можно убрать в любой момент.</p>
+        </div>
+        <div class="store-toolbar">
+          <div class="store-mini-meters" id="store-mini-meters" aria-hidden="true"></div>
+          <label for="store-search">Поиск продуктов</label>
+          <input id="store-search" type="search" placeholder="Например, рис или шоколад" autocomplete="off" aria-controls="store-product-list">
+          <p id="store-plan-count">Порций в плане: 0</p>
+        </div>
+        <p id="store-plan-status" class="screen-reader" role="status"></p>
+        <p id="store-empty-results" class="store-empty-results" hidden>По этому запросу ничего не нашлось.</p>
+        <ul id="store-product-list" class="store-product-list"></ul>
+      </section>
+      </div>
+      <details class="day-summary-method">
+        <summary>Откуда берутся числа?</summary>
+        <p>Для возраста 4–18 лет диапазоны долей энергии такие: белки 10–30%, жиры 25–35%, углеводы 45–65%. В 1 г белка или углеводов около 4 ккал, в 1 г жира — около 9 ккал. По этим долям из оценки энергии получаем диапазоны в граммах.</p>
+        <p>Границы БЖУ оцениваются отдельно. Если взять верхнюю границу для всех трёх сразу, получится больше 100% энергии. Ориентиры помогают сравнивать рацион. Реальная потребность и состав школьных блюд могут меняться.</p>
+        <p>ВОЗ рекомендует получать менее 10% энергии из свободных сахаров. Снижение до уровня ниже 5% может дать дополнительную пользу. В школьных таблицах свободные сахара не указаны, поэтому шкала показывает известный минимум.</p>
+        <p>Сахара мёда, сиропов и сока учитываются как свободные, в том числе в соке «без добавленного сахара». В целом яблоке тоже есть природные сахара. Они учитываются в углеводах и калориях, а шкала свободных сахаров от них не растёт. Сок в порции овощей и фруктов здесь отдельно не засчитывается.</p>
+        <div class="day-summary-sources">
+          <a href="https://www.nationalacademies.org/read/26818/chapter/7" target="_blank" rel="noopener noreferrer">Оценка энергии · National Academies</a>
+          <a href="https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-macronutrients.html" target="_blank" rel="noopener noreferrer">Диапазоны БЖУ · Health Canada</a>
+          <a href="https://www.who.int/news-room/fact-sheets/detail/healthy-diet" target="_blank" rel="noopener noreferrer">Свободные сахара · ВОЗ</a>
+        </div>
+      </details>
+    </div>
+  </section>
+  </main>
+
+  <template id="day-nutrient">
+    <article class="day-nutrient">
+      <h3></h3>
+      <p class="day-nutrient-value"></p>
+      <p class="day-nutrient-target"></p>
+      <div class="day-nutrient-meter" aria-hidden="true" hidden>
+        <span class="day-meter-fill"></span>
+        <span class="day-meter-threshold"></span>
+      </div>
+      <p class="day-nutrient-difference"></p>
+      <p class="day-nutrient-headroom" hidden></p>
+    </article>
+  </template>
+
+  <template id="store-product">
+    <li class="store-product">
+      <div class="store-product-info">
+        <p class="store-product-category"></p>
+        <h3></h3>
+        <label class="store-serving-input">Порция, <span class="store-serving-unit">г</span>
+          <input class="store-amount" type="number" step="any" inputmode="decimal">
+        </label>
+        <p class="store-product-serving"></p>
+        <p class="store-product-macros"></p>
+        <p class="store-product-sugar"></p>
+        <p class="store-product-hint" hidden></p>
+        <a class="store-product-source" target="_blank" rel="noopener noreferrer"></a>
+      </div>
+      <div class="store-product-controls">
+        <button type="button" class="store-remove" hidden>−</button>
+        <span class="store-quantity" hidden></span>
+        <button type="button" class="store-add">В план</button>
+      </div>
+      <p class="store-product-limit" hidden></p>
+    </li>
+  </template>
+
+  <template id="menu-item">
+    <li class="menu-item">
+      <img class="dish-image" alt="" width="52" height="52" loading="lazy" decoding="async">
+      <div class="dish-info">
+        <h3 class="dish-name"></h3>
+        <div class="dish-serving">
+          <p class="dish-details"></p>
+          <select class="dish-option" hidden></select>
+          <div class="dish-macros" hidden></div>
+        </div>
+      </div>
+      <div class="portion-actions">
+        <button type="button" data-portion="0.5" aria-pressed="false">Половина</button>
+        <button type="button" data-portion="1" aria-pressed="false">Целиком</button>
+      </div>
+    </li>
+  </template>
+
+  <template id="plate-group-item">
+    <section class="plate-group" hidden>
+      <button class="plate-group-summary" type="button" aria-expanded="false">
+        <span class="plate-group-paint" aria-hidden="true"></span>
+        <span class="plate-group-caption">
+          <strong class="plate-group-name"></strong>
+          <span class="plate-group-total"></span>
+          <span class="plate-group-chevron" aria-hidden="true"></span>
+        </span>
+        <span class="plate-group-thumbnails" aria-hidden="true"></span>
+      </button>
+      <ul class="plate-list" hidden></ul>
+    </section>
+  </template>
+
+  <template id="plate-item">
+    <li class="plate-item">
+      <img class="plate-image" alt="" width="38" height="38">
+      <div class="plate-info">
+        <strong class="plate-dish"></strong>
+        <span class="plate-details"></span>
+      </div>
+      <select class="plate-portion" aria-label="Порция">
+        <option value="0.5">Половина порции</option>
+        <option value="1">Целая порция</option>
+      </select>
+      <button type="button" class="remove" aria-label="Убрать">×</button>
+    </li>
+  </template>
+</body>
+</html>
