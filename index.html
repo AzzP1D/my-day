@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#e6f0ff">
   <title>Мой день — питание в школе</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261210-2">
   <script src="menu-data.js" defer></script>
-  <script src="shop-products.js" defer></script>
-  <script src="app.js" defer></script>
+  <script src="shop-products.js?v=20261210-2" defer></script>
+  <script src="app.js?v=20261210-2" defer></script>
 </head>
 <body>
   <header class="page-header">
@@ -147,6 +147,7 @@
           <img class="empty-plate-image" src="assets/empty-plate.webp" alt="" width="90" height="90">
           <p>Тарелка пока пуста</p>
           <small>Выбери блюдо в каталоге. Здесь можно изменить порцию или убрать его.</small>
+          <button type="button" class="action-secondary" id="continue-without-school">У меня нет школьных блюд</button>
         </div>
         <div class="plate-groups" id="plate-groups"></div>
       </section>
@@ -184,8 +185,12 @@
         <button id="day-summary-calculate" class="action-secondary" type="button">Перейти к расчёту</button>
       </div>
       <p class="day-summary-note" id="day-summary-partial" hidden>Для части порций есть пропуски в данных. По таким показателям здесь видна только известная сумма.</p>
-      <p class="day-summary-note" id="day-summary-plan" hidden>Шкалы показывают съеденное вместе с запланированными продуктами.</p>
+      <p class="day-summary-note" id="day-summary-plan" hidden>Шкалы показывают итог с планом. Под каждым числом видно, сколько ты уже съел.</p>
       <div class="day-nutrients" id="day-nutrients"></div>
+      <section class="day-eaten" id="store-eaten" aria-labelledby="store-eaten-title" hidden>
+        <h3 id="store-eaten-title">Съедено дополнительно</h3>
+        <ul class="day-eaten-list" id="store-eaten-list"></ul>
+      </section>
       <section class="day-produce" aria-labelledby="day-produce-title">
         <h3 id="day-produce-title">Фрукты, ягоды и овощи</h3>
         <p id="day-produce-total"></p>
@@ -198,8 +203,8 @@
       </section>
       <section class="day-store" aria-labelledby="day-store-title">
         <div class="store-heading">
-          <h2 id="day-store-title">Продукты из магазина</h2>
-          <p>Подбери следующую порцию. Продукты в плане можно убрать в любой момент.</p>
+          <h2 id="day-store-title">Продукты вне школьного меню</h2>
+          <p>Отметь то, что уже съел, или добавь порцию в план, чтобы сравнить итоги.</p>
         </div>
         <div class="store-toolbar">
           <div class="store-mini-meters" id="store-mini-meters" aria-hidden="true"></div>
@@ -208,6 +213,48 @@
           <p id="store-plan-count">Порций в плане: 0</p>
         </div>
         <p id="store-plan-status" class="screen-reader" role="status"></p>
+        <details class="store-manual" id="store-manual">
+          <summary>Добавить свой продукт</summary>
+          <ol class="store-manual-guide">
+            <li>На упаковке найди таблицу «Пищевая ценность». Если упаковки нет, посмотри страницу этого продукта на сайте производителя.</li>
+            <li>Из одной колонки перепиши энергию в ккал, белки, жиры и углеводы в граммах. Укажи, на какое количество приведены данные. Если на этикетке написано «на порцию 30 г», введи 30 г.</li>
+            <li>В поле «Твоя порция» укажи, сколько хочешь добавить фактически. Приложение само пересчитает КБЖУ. Например, если на 100 г указано 200 ккал, то в 40 г будет 80 ккал.</li>
+          </ol>
+          <form id="store-manual-form" class="store-manual-form">
+            <label class="store-manual-wide">Название продукта
+              <input name="name" type="text" maxlength="100" required>
+            </label>
+            <label>Данные на
+              <input name="basis" inputmode="decimal" pattern="[0-9]+([.,][0-9]+)?" value="100" required>
+            </label>
+            <label>Единицы
+              <select name="unit">
+                <option value="г">г</option>
+                <option value="мл">мл</option>
+              </select>
+            </label>
+            <label>Энергия, ккал
+              <input name="kcal" inputmode="decimal" pattern="[0-9]+([.,][0-9]+)?" required>
+            </label>
+            <label>Белки, г
+              <input name="protein" inputmode="decimal" pattern="[0-9]+([.,][0-9]+)?" required>
+            </label>
+            <label>Жиры, г
+              <input name="fat" inputmode="decimal" pattern="[0-9]+([.,][0-9]+)?" required>
+            </label>
+            <label>Углеводы, г
+              <input name="carbs" inputmode="decimal" pattern="[0-9]+([.,][0-9]+)?" required>
+            </label>
+            <label class="store-manual-wide">Твоя порция, <span id="store-manual-unit">г</span>
+              <input name="portion" inputmode="decimal" pattern="[0-9]+([.,][0-9]+)?" required>
+            </label>
+            <p class="store-manual-error store-manual-wide" id="store-manual-error" role="alert" hidden></p>
+            <div class="store-manual-actions store-manual-wide">
+              <button type="submit" class="action-primary" value="planned">Добавить в план</button>
+              <button type="submit" class="action-secondary" value="eaten">Уже съел</button>
+            </div>
+          </form>
+        </details>
         <p id="store-empty-results" class="store-empty-results" hidden>По этому запросу ничего не нашлось.</p>
         <ul id="store-product-list" class="store-product-list"></ul>
       </section>
@@ -216,7 +263,7 @@
         <summary>Откуда берутся числа?</summary>
         <p>Для возраста 4–18 лет диапазоны долей энергии такие: белки 10–30%, жиры 25–35%, углеводы 45–65%. В 1 г белка или углеводов около 4 ккал, в 1 г жира — около 9 ккал. По этим долям из оценки энергии получаем диапазоны в граммах.</p>
         <p>Границы БЖУ оцениваются отдельно. Если взять верхнюю границу для всех трёх сразу, получится больше 100% энергии. Ориентиры помогают сравнивать рацион. Реальная потребность и состав школьных блюд могут меняться.</p>
-        <p>ВОЗ рекомендует получать менее 10% энергии из свободных сахаров. Снижение до уровня ниже 5% может дать дополнительную пользу. В школьных таблицах свободные сахара не указаны, поэтому шкала показывает известный минимум.</p>
+        <p>ВОЗ рекомендует получать менее 10% энергии из свободных сахаров. Снижение до уровня ниже 5% может дать дополнительную пользу. Сплошная полоска показывает известное количество, штриховка — верхнюю оценку по общим сахарам или углеводам. В школьных таблицах свободные сахара не указаны.</p>
         <p>Сахара мёда, сиропов и сока учитываются как свободные, в том числе в соке «без добавленного сахара». В целом яблоке тоже есть природные сахара. Они учитываются в углеводах и калориях, а шкала свободных сахаров от них не растёт. Сок в порции овощей и фруктов здесь отдельно не засчитывается.</p>
         <div class="day-summary-sources">
           <a href="https://www.nationalacademies.org/read/26818/chapter/7" target="_blank" rel="noopener noreferrer">Оценка энергии · National Academies</a>
@@ -232,6 +279,7 @@
     <article class="day-nutrient">
       <h3></h3>
       <p class="day-nutrient-value"></p>
+      <p class="day-nutrient-eaten" hidden></p>
       <p class="day-nutrient-target"></p>
       <div class="day-nutrient-meter" aria-hidden="true" hidden>
         <span class="day-meter-fill"></span>
@@ -240,6 +288,13 @@
       <p class="day-nutrient-difference"></p>
       <p class="day-nutrient-headroom" hidden></p>
     </article>
+  </template>
+
+  <template id="store-eaten-item">
+    <li>
+      <span><strong></strong><small></small></span>
+      <button type="button" class="action-secondary">Убрать</button>
+    </li>
   </template>
 
   <template id="store-product">
@@ -260,6 +315,7 @@
         <button type="button" class="store-remove" hidden>−</button>
         <span class="store-quantity" hidden></span>
         <button type="button" class="store-add">В план</button>
+        <button type="button" class="store-eat">Уже съел</button>
       </div>
       <p class="store-product-limit" hidden></p>
     </li>
