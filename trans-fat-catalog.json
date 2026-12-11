@@ -1,0 +1,183 @@
+{
+  "verifiedOn": "2026-12-11",
+  "products": [
+    {
+      "id": "mcdonalds-big-mac-us",
+      "name": "Big Mac, McDonald’s",
+      "category": "Бургеры",
+      "market": "США",
+      "serving": "1 бургер",
+      "grams": null,
+      "kcal": 580,
+      "protein": 25,
+      "fat": 34,
+      "carbs": 45,
+      "transFat": 1,
+      "sourceLabel": "Таблица McDonald’s США",
+      "sourceUrl": "https://www.mcdonalds.com/us/en-us/product/big-mac.html"
+    },
+    {
+      "id": "burger-king-whopper-with-cheese-us-2022",
+      "name": "Воппер с сыром, Burger King",
+      "category": "Бургеры",
+      "market": "США",
+      "serving": "1 бургер",
+      "grams": null,
+      "kcal": 760,
+      "protein": 36,
+      "fat": 46,
+      "carbs": 56,
+      "transFat": 0.5,
+      "sourceLabel": "Таблица Burger King США, ноябрь 2022",
+      "sourceUrl": "https://bk-use1-prod.sites.rbictg.com/nutrition/nutrition.pdf#page=1",
+      "note": "Справочный пример по опубликованной таблице 2022 года."
+    },
+    {
+      "id": "harveys-regular-fries-ca",
+      "name": "Картофель фри, стандартная порция Harvey’s",
+      "category": "Картофель фри",
+      "market": "Канада",
+      "serving": "1 стандартная порция",
+      "grams": 154,
+      "kcal": 430,
+      "protein": 6,
+      "fat": 18,
+      "carbs": 65,
+      "transFat": 0.1,
+      "sourceLabel": "Таблица Harvey’s, Fries (Regular)",
+      "sourceUrl": "https://www.harveys.ca/en/nutrition.html"
+    },
+    {
+      "id": "digiorno-four-cheese-personal-us",
+      "name": "Мини-пицца «Четыре сыра», DiGiorno",
+      "category": "Пицца",
+      "market": "США",
+      "serving": "1 мини-пицца",
+      "grams": 261,
+      "kcal": 680,
+      "protein": 26,
+      "fat": 27,
+      "carbs": 84,
+      "transFat": 0.5,
+      "sourceLabel": "Этикетка DiGiorno",
+      "sourceUrl": "https://www.goodnes.com/digiorno/products/small-sized-four-cheese-pizza/"
+    },
+    {
+      "id": "papa-johns-extra-cheesy-alfredo-epic-stuffed-crust-us",
+      "name": "Extra Cheesy Alfredo на тесте Epic Stuffed Crust, Papa Johns",
+      "category": "Пицца",
+      "market": "США",
+      "serving": "1 кусок, ⅛ пиццы",
+      "grams": null,
+      "kcal": 390,
+      "protein": 18,
+      "fat": 18,
+      "carbs": 39,
+      "transFat": 0.5,
+      "sourceLabel": "Таблица Papa Johns, Extra Cheesy Alfredo / Epic Stuffed Crust",
+      "sourceUrl": "https://www.papajohns.com/company/nutritional-details/"
+    }
+  ],
+  "laboratorySamples": [
+    {
+      "id": "glazed-curd-bar-lab-sample",
+      "name": "Глазированный сырок с заменителем молочного жира и творогом",
+      "market": "Россия",
+      "serving": "100 г исследованного образца",
+      "grams": 100,
+      "fat": 23,
+      "transFat": 1.36,
+      "sourceLabel": "Лабораторное исследование «Профиль трансжирных кислот в образцах пищевой продукции», Вестник КрасГАУ",
+      "sourceUrl": "https://sej.kgau.ru/ru/nauka/publications/article/6a9c156d32807fdbab86a5ff/profil-transzhirnyh-kislot-v-obrazcah-pischevoy-produkcii/view",
+      "note": "Марка и полное КБЖУ образца в публикации не указаны."
+    }
+  ],
+  "chocolateResearch": [
+    {
+      "id": "chocolate",
+      "name": "Hershey’s Milk Chocolate",
+      "market": "США",
+      "grams": 43,
+      "kcal": 210,
+      "protein": 3,
+      "fat": 12,
+      "carbs": 26,
+      "transFat": null,
+      "declaredTransFat": 0,
+      "transFatExclusiveUpperBound": 0.5,
+      "sourceUrl": "https://www.hersheyland.com/products/hersheys-milk-chocolate-candy-bar-1-55-oz.html",
+      "roundingSourceUrl": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/small-entity-compliance-guide-trans-fatty-acids-nutrition-labeling-nutrient-content-claims-and",
+      "note": "В приложении показана верхняя оценка по правилам округления FDA на 43 г."
+    },
+    {
+      "name": "Любимая Алёнка, Коммунарка",
+      "market": "Беларусь",
+      "packageGrams": 100,
+      "grams": 100,
+      "kcal": 558,
+      "protein": 7.1,
+      "fat": 35.6,
+      "carbs": 52.4,
+      "transFat": null,
+      "sourceUrl": "https://ozon.by/product/shokolad-molochnyy-lyubimaya-alenka-2-sht-po-100-gramm-kommunarka-2038536712/"
+    },
+    {
+      "name": "Алёнка, Красный Октябрь",
+      "market": "Россия",
+      "packageGrams": 90,
+      "grams": 100,
+      "kcal": 550,
+      "protein": 7,
+      "fat": 34,
+      "carbs": 53,
+      "transFat": 0.23,
+      "sourceUrl": "https://komus-opt.ru/catalog/shokolad-portsionnyy-plitki-batonchiki/1391646/",
+      "belarusListingUrl": "https://ozon.by/product/shokolad-alenka-molochnyy-krasnyy-oktyabr-90-gr-po-15-sht-1250681211/",
+      "note": "Среднее значение из карточки поставщика для конкретной плитки."
+    },
+    {
+      "name": "Alpen Gold Молочный",
+      "packageGrams": 85,
+      "grams": 100,
+      "kcal": 520,
+      "protein": 5.2,
+      "fat": 27,
+      "carbs": 61,
+      "transFat": null,
+      "sourceUrl": "https://www.alpengold.me/product-alpengold-3.html"
+    },
+    {
+      "name": "Milka Alpine Milk",
+      "market": "Болгария",
+      "packageGrams": 90,
+      "grams": 100,
+      "kcal": 539,
+      "protein": 6.5,
+      "fat": 31,
+      "carbs": 57,
+      "transFat": null,
+      "sourceUrl": "https://www.milka.com/bg/produkti/milka-alpine-milk-90g--40252/"
+    },
+    {
+      "name": "Nestlé Milky",
+      "packageGrams": 82,
+      "grams": 100,
+      "kcal": 548,
+      "protein": 5.4,
+      "fat": 32,
+      "carbs": 60,
+      "transFat": null,
+      "sourceUrl": "https://globus-online.kg/ru-kg/good/a57dbded15e04190b5fbdfb4a8276a61000100010000",
+      "belarusListingUrl": "https://pricerf.info/p/minsk/c06e6000954b6037/",
+      "note": "КБЖУ взяты у продавца в Кыргызстане. Белорусская карточка подтверждает наличие такой позиции в каталоге, но по ней значения не сверены."
+    },
+    {
+      "name": "Nestlé Classic Ao Leite",
+      "market": "Бразилия",
+      "grams": 100,
+      "transFat": 0.27,
+      "sourceUrl": "https://www.tbca.net.br/base-dados/int_composicao_estatistica.php?n0REd3kv7e86D%2BViXWYUnQ%3D%3D=hLN3YQvbKBIw4KyVmPtKvg%3D%3D",
+      "note": "Лабораторный результат TBCA для бразильского Nestlé Classic. Значение относится к исследованному образцу этой плитки."
+    }
+  ]
+}

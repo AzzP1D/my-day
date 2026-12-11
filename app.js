@@ -12,7 +12,9 @@ const dailyNutrients = [
   { key: 'protein', label: 'Белки', unit: 'г', low: 0.10, high: 0.30, kcalPerGram: 4 },
   { key: 'fat', label: 'Жиры', unit: 'г', low: 0.25, high: 0.35, kcalPerGram: 9 },
   { key: 'carbs', label: 'Углеводы', unit: 'г', low: 0.45, high: 0.65, kcalPerGram: 4 },
-  { key: 'freeSugar', label: 'Свободные сахара', unit: 'г', low: 0, high: 0.10, kcalPerGram: 4 },
+  { key: 'freeSugar', label: 'Из них свободные сахара', unit: 'г', low: 0, high: 0.10, kcalPerGram: 4 },
+  { key: 'transFat', label: 'Из них трансжиры', unit: 'г', low: 0, high: 0.01, kcalPerGram: 9 },
+  { key: 'unsaturatedFat', label: 'Из них ненасыщенные жиры', unit: 'г', high: null },
 ];
 
 function dailyNutrition(entries, estimate) {
@@ -23,23 +25,25 @@ function dailyNutrition(entries, estimate) {
     const sum = known.reduce((total, value) => total + value, 0);
     const value = incomplete && !known.length ? null : Math.round(sum * 100) / 100;
     const sugar = key === 'freeSugar';
-    const min = ready ? Math.round(estimate * low / kcalPerGram) : null;
-    const limit = estimate * high / kcalPerGram;
-    const max = ready ? (sugar ? Math.round(limit * 100) / 100 : Math.round(limit)) : null;
+    const upperLimitOnly = low === 0;
+    const hasGuide = ready && high !== null;
+    const min = hasGuide ? Math.round(estimate * low / kcalPerGram) : null;
+    const limit = hasGuide ? estimate * high / kcalPerGram : null;
+    const max = hasGuide ? (upperLimitOnly ? Math.round(limit * 100) / 100 : Math.round(limit)) : null;
     const guide = ready && sugar ? Math.round((estimate * 0.05 / 4) * 100) / 100 : null;
     let state = 'unrated';
     let difference = null;
-    if (ready && value !== null && value > max) {
+    if (hasGuide && value !== null && value > max) {
       state = incomplete ? 'partial-above' : 'above';
       difference = value - max;
-    } else if (ready && sugar && value === max) {
+    } else if (hasGuide && upperLimitOnly && value === max) {
       state = incomplete ? 'partial-at-limit' : 'at-limit';
     } else if (incomplete) {
       state = 'partial';
-    } else if (ready && value < min) {
+    } else if (hasGuide && value < min) {
       state = 'below';
       difference = min - value;
-    } else if (ready) {
+    } else if (hasGuide) {
       state = 'within';
       difference = max - value;
     }
@@ -478,13 +482,17 @@ function nutrientDifference(row) {
     case 'below': return row.key === 'kcal' ? `До оценки на сутки ${amount}` : `До нижней границы ${amount}`;
     case 'within':
       if (row.key === 'kcal') return 'Примерно на уровне оценки';
-      if (row.key === 'freeSugar') return `До ориентира ${amount}`;
+      if (row.min === 0) return `До ориентира ${amount}`;
       return row.difference === 0 ? 'У верхней границы диапазона' : `В диапазоне · до верхней границы ${amount}`;
     default: return 'Сравнение появится после расчёта';
   }
 }
 
-const servingNutrients = [...dailyNutrients.map(row => row.key), 'totalSugar', 'freeSugarMax'];
+const servingNutrients = [...dailyNutrients.map(row => row.key), 'totalSugar', 'freeSugarMax', 'transFatMax'];
+
+function formatUpperBound(value) {
+  return number.format(Math.ceil(value * 100) / 100);
+}
 
 function scaleStoreServing(product, amount) {
   const serving = { ...product, grams: amount };
@@ -492,6 +500,11 @@ function scaleStoreServing(product, amount) {
     if (Number.isFinite(product[key])) serving[key] = product[key] * (amount / product.grams);
   }
   return serving;
+}
+
+function storeServingDetails(serving) {
+  const energy = Number.isFinite(serving.kcal) ? `${number.format(serving.kcal)} ккал` : 'ккал не указаны';
+  return `${number.format(serving.grams)} ${serving.unit ?? 'г'} · ${energy}`;
 }
 
 const schoolProduce = new Map([
@@ -559,6 +572,8 @@ function createStorePlan(products) {
 
 function startStoreCatalog(root, plan, onChange) {
   const search = root.querySelector('#store-search');
+  const sort = root.querySelector('#store-sort');
+  const sortGuide = root.querySelector('#store-sort-guide');
   const list = root.querySelector('#store-product-list');
   const template = root.querySelector('#store-product');
   const emptyResults = root.querySelector('#store-empty-results');
@@ -578,7 +593,7 @@ function startStoreCatalog(root, plan, onChange) {
     eatenSection.hidden = records.length === 0;
     eatenList.replaceChildren(...records.map((record, index) => {
       const row = eatenTemplate.content.firstElementChild.cloneNode(true);
-      const details = `${number.format(record.grams)} ${record.unit ?? 'г'} · ${number.format(record.kcal)} ккал`;
+      const details = storeServingDetails(record);
       row.querySelector('strong').textContent = record.name;
       row.querySelector('small').textContent = details;
       const remove = row.querySelector('button');
@@ -607,7 +622,12 @@ function startStoreCatalog(root, plan, onChange) {
     card.querySelector('.store-serving-unit').textContent = unit;
     const servingInfo = card.querySelector('.store-product-serving');
     const macroInfo = card.querySelector('.store-product-macros');
+    const rankInfo = card.querySelector('.store-product-ranked');
+    const unsaturatedFatInfo = card.querySelector('.store-product-unsaturated-fat');
+    unsaturatedFatInfo.hidden = !Number.isFinite(product.unsaturatedFat);
     const sugarInfo = card.querySelector('.store-product-sugar');
+    const transFatInfo = card.querySelector('.store-product-trans-fat');
+    transFatInfo.hidden = !Number.isFinite(product.transFat) && !Number.isFinite(product.transFatMax);
     const hint = card.querySelector('.store-product-hint');
     hint.hidden = !product.note;
     if (product.note) hint.textContent = product.note;
@@ -647,22 +667,56 @@ function startStoreCatalog(root, plan, onChange) {
       onChange();
       status.textContent = `${product.name} добавлен в съеденное.`;
     });
-    return { product, card, add, eat, remove, count, note, portion, servingInfo, macroInfo, sugarInfo };
+    return { product, card, add, eat, remove, count, note, portion, servingInfo, macroInfo, rankInfo, sugarInfo, unsaturatedFatInfo, transFatInfo };
   }
 
   const cards = storeProducts.map(createCard);
-  list.append(...cards.map(item => item.card));
+  const sections = {
+    protein: { label: 'белки', examples: 'Курица, рыба, яйца и молочные продукты.' },
+    fat: { label: 'жиры', examples: 'Рыба, яйца, орехи, семена, авокадо и растительное масло.' },
+    carbs: { label: 'углеводы', examples: 'Крупы, гарниры, хлеб, цельные фрукты и ягоды.' },
+    unsaturatedFat: { label: 'ненасыщенные жиры', examples: 'Продукты с известным количеством ненасыщенных жиров.' },
+  };
 
   function filterCards() {
-    const query = searchName(search.value);
+    const words = searchName(search.value).split(' ');
+    const key = sort.value;
     for (const { product, card } of cards) {
-      const description = searchName(`${product.name} ${product.category}`);
-      card.hidden = !query.split(' ').every(word => description.includes(word));
+      const description = searchName(`${product.name} ${product.category} ${product.searchAliases ?? ''}`);
+      const inSection = !key || (key === 'unsaturatedFat'
+        ? product.unsaturatedFat > 0
+        : product.macroGroups?.includes(key));
+      card.hidden = !inSection || !words.every(word => description.includes(word));
     }
     emptyResults.hidden = cards.some(({ card }) => !card.hidden);
+    emptyResults.textContent = key
+      ? 'В этой подборке ничего не нашлось. Выбери «Все продукты», чтобы поискать во всём каталоге.'
+      : 'По этому запросу ничего не нашлось.';
+  }
+
+  function sortCards() {
+    const key = sort.value;
+    const section = sections[key];
+    sortGuide.hidden = !section;
+    if (section) {
+      sortGuide.textContent = `${section.examples} Порядок по количеству на стандартную порцию.`;
+    }
+    const ordered = section
+      ? [...cards].sort((a, b) => (b.product[key] ?? -1) - (a.product[key] ?? -1))
+      : cards;
+    for (const { product, rankInfo } of ordered) {
+      rankInfo.hidden = !section;
+      if (!section) continue;
+      const amount = Number.isFinite(product[key]) ? `${number.format(product[key])} г` : 'нет данных';
+      rankInfo.textContent = `На стандартную порцию (${number.format(product.grams)} ${product.unit ?? 'г'}) · ${section.label}: ${amount}`;
+    }
+    list.append(...ordered.map(item => item.card));
+    filterCards();
   }
 
   search.addEventListener('input', filterCards);
+  sort.addEventListener('change', sortCards);
+  sortCards();
   form.elements.unit.addEventListener('change', () => {
     manualUnit.textContent = form.elements.unit.value;
   });
@@ -697,9 +751,9 @@ function startStoreCatalog(root, plan, onChange) {
     }
     const item = createCard(product);
     cards.unshift(item);
-    list.prepend(item.card);
     search.value = '';
-    filterCards();
+    sort.value = '';
+    sortCards();
     form.reset();
     manualUnit.textContent = form.elements.unit.value;
     manualError.hidden = true;
@@ -713,11 +767,19 @@ function startStoreCatalog(root, plan, onChange) {
 
   return (sugar, sugarEstimate, quantityInPlan) => {
     planCount.textContent = `Порций в плане: ${number.format(quantityInPlan)}`;
-    for (const { product, card, add, eat, remove, count, note, portion, servingInfo, macroInfo, sugarInfo } of cards) {
+    for (const { product, card, add, eat, remove, count, note, portion, servingInfo, macroInfo, sugarInfo, unsaturatedFatInfo, transFatInfo } of cards) {
       const amount = plan.quantity(product.id);
       const serving = plan.serving(product.id);
-      servingInfo.textContent = `${number.format(serving.grams)} ${product.unit ?? 'г'} · ${number.format(serving.kcal)} ккал`;
+      servingInfo.textContent = storeServingDetails(serving);
       macroInfo.textContent = formatDishMacros(serving).join(' · ');
+      if (Number.isFinite(serving.unsaturatedFat)) {
+        unsaturatedFatInfo.textContent = `Из жиров ненасыщенные: ${number.format(serving.unsaturatedFat)} г`;
+      }
+      if (Number.isFinite(serving.transFat)) {
+        transFatInfo.textContent = `Из жиров трансжиры: ${number.format(serving.transFat)} г`;
+      } else if (Number.isFinite(serving.transFatMax)) {
+        transFatInfo.textContent = `Из жиров трансжиры: менее ${formatUpperBound(serving.transFatMax)} г (по маркировке)`;
+      }
       const sugars = [];
       if (Number.isFinite(serving.totalSugar) && serving.totalSugar !== serving.freeSugar) {
         sugars.push(`Всего сахаров: ${number.format(serving.totalSugar)} г`);
@@ -754,6 +816,9 @@ function startStoreCatalog(root, plan, onChange) {
 
 function startDaySummary(root, plate, calculator) {
   const cards = root.querySelector('#day-nutrients');
+  const energySlot = root.querySelector('#day-summary-energy');
+  const energyPlan = root.ownerDocument.createElement('p');
+  energyPlan.className = 'day-energy-plan';
   const template = root.querySelector('#day-nutrient');
   const profileNote = root.querySelector('#day-summary-profile');
   const partialNote = root.querySelector('#day-summary-partial');
@@ -762,13 +827,31 @@ function startDaySummary(root, plate, calculator) {
   const produceGuide = root.querySelector('#day-produce-guide');
   const advice = root.querySelector('#day-summary-advice');
   const miniMeters = root.querySelector('#store-mini-meters');
+  const fatGroup = root.ownerDocument.createElement('div');
+  const carbGroup = root.ownerDocument.createElement('div');
+  fatGroup.className = carbGroup.className = 'day-nutrient-group';
   const plan = createStorePlan(storeProducts);
   const updateStore = startStoreCatalog(root, plan, render);
   const nutrientCards = new Map(dailyNutrients.map(({ key, label }) => {
     const card = template.content.firstElementChild.cloneNode(true);
     card.dataset.nutrient = key;
     card.querySelector('h3').textContent = label;
-    cards.append(card);
+    if (key === 'fat') cards.append(fatGroup);
+    if (key === 'carbs') cards.append(carbGroup);
+    if (key === 'kcal') {
+      const portions = root.ownerDocument.createElement('div');
+      portions.className = 'day-energy-portions';
+      const actual = card.querySelector('.day-nutrient-eaten');
+      actual.before(portions);
+      portions.append(actual, energyPlan);
+      energySlot.append(card);
+    } else if (['fat', 'transFat', 'unsaturatedFat'].includes(key)) fatGroup.append(card);
+    else if (key === 'carbs' || key === 'freeSugar') carbGroup.append(card);
+    else cards.append(card);
+    if (key === 'transFat' || key === 'unsaturatedFat') {
+      card.querySelector('.day-meter-threshold').hidden = true;
+      return [key, { card }];
+    }
     const mini = root.ownerDocument.createElement('div');
     const miniLabel = root.ownerDocument.createElement('span');
     const miniValue = root.ownerDocument.createElement('strong');
@@ -793,27 +876,41 @@ function startDaySummary(root, plate, calculator) {
     const actualByNutrient = planned.length
       ? new Map(dailyNutrition(eaten, null).map(row => [row.key, row]))
       : new Map();
+    const plannedEnergy = planned.length ? dailyNutrition(planned, null).find(row => row.key === 'kcal') : null;
+    const planValue = plannedEnergy?.value;
+    energyPlan.textContent = planValue === null
+      ? 'В плане: нет данных о ккал'
+      : `В плане: ${plannedEnergy?.incomplete ? '≥ ' : ''}${number.format(planValue ?? 0)} ккал`;
     const fat = rows.find(row => row.key === 'fat');
     const sugar = rows.find(row => row.key === 'freeSugar');
     const sugarAbove = sugar.state.endsWith('above');
     const possibleSugar = entries.reduce((sum, item) => sum + (item.freeSugarMax ?? 0), 0);
     const sugarEstimate = (sugar.value ?? 0) + possibleSugar;
     const estimateReachesLimit = sugar.max !== null && possibleSugar > 0 && sugarEstimate >= sugar.max;
+    const possibleTransFat = entries.reduce((sum, item) => sum + (item.transFatMax ?? 0), 0);
+    const knownTransFat = entries.reduce((sum, item) => sum + (item.transFat ?? 0), 0);
+    const missingTransFat = entries.some(item =>
+      !Number.isFinite(item.transFat) && !Number.isFinite(item.transFatMax));
     const { fruit, vegetable } = produceTotals(entries);
     const age = calculator.getAge();
-    produceTotal.textContent = `Отмечено ${number.format(fruit + vegetable)} г · фрукты и ягоды ${number.format(fruit)} г · овощи ${number.format(vegetable)} г`;
-    produceGuide.textContent = age === 9
-      ? 'Ориентир ВОЗ для 6–9 лет — не менее 350 г овощей и фруктов вместе.'
-      : 'Ориентир ВОЗ с 10 лет — не менее 400 г овощей и фруктов вместе. Например, 200 г фруктов и ягод плюс 200 г овощей.';
+    const produceWeight = fruit + vegetable;
+    const produceMinimum = age === 9 ? 350 : 400;
+    const produceAge = age === 9 ? 'для 6–9 лет' : 'с 10 лет';
+    const remainingProduce = produceMinimum - produceWeight;
+    const produceStatus = remainingProduce > 0
+      ? `До минимума ${number.format(remainingProduce)} г.`
+      : 'Минимум набран.';
+    produceTotal.textContent = `Отмечено ${number.format(produceWeight)} г · фрукты и ягоды ${number.format(fruit)} г · овощи ${number.format(vegetable)} г`;
+    produceGuide.textContent = `ВОЗ ${produceAge} рекомендует не менее ${produceMinimum} г в день суммарно. Это нижний ориентир. ${produceStatus}`;
     profileNote.hidden = estimate !== null;
-    partialNote.hidden = !rows.some(row => row.incomplete);
+    partialNote.hidden = !rows.some(row => row.key !== 'transFat' && row.key !== 'unsaturatedFat' && row.incomplete);
     planNote.hidden = planned.length === 0;
     updateStore(sugar, sugarEstimate, planned.reduce((count, item) => count + item.count, 0));
 
     for (const row of rows) {
       const { card, mini, miniValue } = nutrientCards.get(row.key);
       card.dataset.state = row.state;
-      mini.dataset.state = row.state;
+      if (mini) mini.dataset.state = row.state;
       if (row.key === 'freeSugar') {
         const estimateFill = row.max !== null && possibleSugar > 0 ? Math.min(100, sugarEstimate / row.max * 100) : 0;
         for (const element of [card, mini]) {
@@ -823,38 +920,52 @@ function startDaySummary(root, plate, calculator) {
         }
       }
       const prefix = planned.length ? 'С планом: ' : 'Съедено: ';
-      const noValue = row.key === 'freeSugar' ? 'Точное количество неизвестно' : 'Нет данных';
+      const hasTransFatEstimate = row.key === 'transFat' && possibleTransFat > 0;
+      const noValue = row.key === 'freeSugar' || hasTransFatEstimate ? 'Точное количество неизвестно' : 'Нет данных';
       card.querySelector('.day-nutrient-value').textContent = row.value === null
         ? noValue : `${prefix}${row.incomplete ? '≥ ' : ''}${number.format(row.value)} ${row.unit}`;
       const actual = card.querySelector('.day-nutrient-eaten');
       const actualRow = actualByNutrient.get(row.key);
       actual.hidden = !actualRow;
       if (actualRow) {
-        actual.textContent = actualRow.value === null ? 'Съедено: нет данных'
+        const hasEatenEstimate = row.key === 'transFat' && eaten.some(item => Number.isFinite(item.transFatMax));
+        actual.textContent = actualRow.value === null
+          ? (hasEatenEstimate ? 'Съедено: точное количество неизвестно' : 'Съедено: нет данных')
           : `Съедено: ${actualRow.incomplete ? '≥ ' : ''}${number.format(actualRow.value)} ${row.unit}`;
       }
       const target = card.querySelector('.day-nutrient-target');
       const meter = card.querySelector('.day-nutrient-meter');
       target.hidden = row.max === null;
-      meter.hidden = row.max === null || (row.value === null && row.key !== 'freeSugar');
+      meter.hidden = row.max === null || (row.value === null && row.key !== 'freeSugar' && !hasTransFatEstimate);
       if (row.min !== null) {
         const range = row.min === row.max ? number.format(row.max)
           : `${number.format(row.min)}–${number.format(row.max)}`;
-        target.textContent = row.key === 'freeSugar' ? `Ориентир ВОЗ (10%) · меньше ${number.format(row.max)} г`
-          : `Ориентир на сутки · ≈ ${range} ${row.unit}`;
+        if (row.key === 'transFat') {
+          target.textContent = `Ориентир ВОЗ (1%) · не более ${number.format(row.max)} г`;
+          const estimateFill = hasTransFatEstimate ? Math.min(100, (knownTransFat + possibleTransFat) / row.max * 100) : 0;
+          card.style.setProperty('--nutrient-estimate', `${estimateFill}%`);
+        } else {
+          target.textContent = row.key === 'freeSugar' ? `Ориентир ВОЗ (10%) · меньше ${number.format(row.max)} г`
+            : `Ориентир на сутки · ≈ ${range} ${row.unit}`;
+        }
         const fill = `${Math.min(100, (row.value ?? 0) / row.max * 100)}%`;
         meter.style.setProperty('--nutrient-fill', fill);
-        mini.style.setProperty('--nutrient-fill', fill);
+        mini?.style.setProperty('--nutrient-fill', fill);
         const marker = row.guide !== null ? row.guide / row.max * 100 : Math.min(100, row.min / row.max * 100);
         meter.style.setProperty('--nutrient-threshold', `${marker}%`);
       } else {
-        mini.style.setProperty('--nutrient-fill', '0%');
+        mini?.style.setProperty('--nutrient-fill', '0%');
       }
-      miniValue.textContent = row.value === null ? '—' : number.format(row.value);
+      if (miniValue) miniValue.textContent = row.value === null ? '—' : number.format(row.value);
       const possibleCrossing = row.key === 'freeSugar' && estimateReachesLimit &&
         !row.state.endsWith('above') && !row.state.endsWith('at-limit');
-      card.querySelector('.day-nutrient-difference').textContent = possibleCrossing
+      const difference = card.querySelector('.day-nutrient-difference');
+      difference.textContent = possibleCrossing
         ? 'По верхней оценке сахара могут достигнуть ориентира.' : nutrientDifference(row);
+      if (row.key === 'unsaturatedFat') {
+        difference.hidden = !row.incomplete || row.value === null;
+        difference.textContent = 'Для части порций данных о ненасыщенных жирах нет.';
+      }
       const headroom = card.querySelector('.day-nutrient-headroom');
       headroom.hidden = row.key === 'kcal' || row.state !== 'below';
       if (row.key !== 'kcal' && row.state === 'below') {
@@ -866,6 +977,17 @@ function startDaySummary(root, plate, calculator) {
         const estimateNote = possibleSugar === 0 ? '' :
           `Известное количество вместе с оценками — до ${number.format(sugarEstimate)} г. Штриховка показывает оценку.`;
         headroom.textContent = (guide + estimateNote).trim();
+      }
+      if (row.key === 'transFat') {
+        const notes = [];
+        if (hasTransFatEstimate) {
+          notes.push(`С учётом округления может добавиться ещё до ${formatUpperBound(possibleTransFat)} г. Штриховка показывает эту оценку.`);
+        }
+        if (missingTransFat && (hasTransFatEstimate || row.value !== null)) {
+          notes.push('Для части порций данных о трансжирах нет.');
+        }
+        headroom.hidden = notes.length === 0;
+        headroom.textContent = notes.join(' ');
       }
     }
     sugarWasAbove = sugarAbove;

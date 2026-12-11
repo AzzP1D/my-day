@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#e6f0ff">
   <title>Мой день — питание в школе</title>
-  <link rel="stylesheet" href="style.css?v=20261210-2">
+  <link rel="stylesheet" href="style.css?v=20261211-1">
   <script src="menu-data.js" defer></script>
-  <script src="shop-products.js?v=20261210-2" defer></script>
-  <script src="app.js?v=20261210-2" defer></script>
+  <script src="shop-products.js?v=20261211-1" defer></script>
+  <script src="app.js?v=20261211-1" defer></script>
 </head>
 <body>
   <header class="page-header">
@@ -171,11 +171,12 @@
 
   <section class="day-summary-screen" id="recommendations-screen" aria-labelledby="day-summary-title" hidden>
     <header class="day-summary-header">
-      <div>
+      <div class="day-summary-intro">
         <h1 id="day-summary-title" tabindex="-1">Твой рацион за день</h1>
         <p>Посмотри, что дают выбранные порции и как они соотносятся с ориентирами на день.</p>
+        <button class="day-summary-edit" type="button" data-screen="menu">Изменить блюда</button>
       </div>
-      <button class="day-summary-edit" type="button" data-screen="menu">Изменить блюда</button>
+      <div id="day-summary-energy"></div>
     </header>
     <div class="day-summary-body">
       <div class="day-workspace">
@@ -194,7 +195,7 @@
       <section class="day-produce" aria-labelledby="day-produce-title">
         <h3 id="day-produce-title">Фрукты, ягоды и овощи</h3>
         <p id="day-produce-total"></p>
-        <p id="day-produce-guide">Ориентир ВОЗ с 10 лет — не менее 400 г овощей и фруктов вместе. Например, 200 г фруктов и ягод плюс 200 г овощей.</p>
+        <p id="day-produce-guide"></p>
       </section>
       <section class="day-summary-advice" aria-labelledby="day-advice-title">
         <h3 id="day-advice-title">На что посмотреть при следующем выборе</h3>
@@ -210,6 +211,15 @@
           <div class="store-mini-meters" id="store-mini-meters" aria-hidden="true"></div>
           <label for="store-search">Поиск продуктов</label>
           <input id="store-search" type="search" placeholder="Например, рис или шоколад" autocomplete="off" aria-controls="store-product-list">
+          <label for="store-sort">Подборка по БЖУ</label>
+          <select id="store-sort" aria-controls="store-product-list" aria-describedby="store-sort-guide">
+            <option value="">Все продукты</option>
+            <option value="protein">Источники белка</option>
+            <option value="fat">Источники жиров</option>
+            <option value="carbs">Источники углеводов</option>
+            <option value="unsaturatedFat">Источники ненасыщенных жиров</option>
+          </select>
+          <p id="store-sort-guide" hidden></p>
           <p id="store-plan-count">Порций в плане: 0</p>
         </div>
         <p id="store-plan-status" class="screen-reader" role="status"></p>
@@ -263,11 +273,15 @@
         <summary>Откуда берутся числа?</summary>
         <p>Для возраста 4–18 лет диапазоны долей энергии такие: белки 10–30%, жиры 25–35%, углеводы 45–65%. В 1 г белка или углеводов около 4 ккал, в 1 г жира — около 9 ккал. По этим долям из оценки энергии получаем диапазоны в граммах.</p>
         <p>Границы БЖУ оцениваются отдельно. Если взять верхнюю границу для всех трёх сразу, получится больше 100% энергии. Ориентиры помогают сравнивать рацион. Реальная потребность и состав школьных блюд могут меняться.</p>
+        <p>Трансжиры входят в общее количество жиров. Ориентир ВОЗ — не более 1% энергии за день. Сплошная полоска показывает известное количество по этикеткам и лабораторным данным. Штриховка показывает, сколько ещё может добавиться из-за округления на этикетке.</p>
+        <p>ВОЗ рекомендует, чтобы большая часть жиров в рационе была ненасыщенной. Строка «Из них ненасыщенные жиры» складывает известные количества мононенасыщенных и полиненасыщенных жиров. Эти граммы уже входят в общие жиры.</p>
         <p>ВОЗ рекомендует получать менее 10% энергии из свободных сахаров. Снижение до уровня ниже 5% может дать дополнительную пользу. Сплошная полоска показывает известное количество, штриховка — верхнюю оценку по общим сахарам или углеводам. В школьных таблицах свободные сахара не указаны.</p>
         <p>Сахара мёда, сиропов и сока учитываются как свободные, в том числе в соке «без добавленного сахара». В целом яблоке тоже есть природные сахара. Они учитываются в углеводах и калориях, а шкала свободных сахаров от них не растёт. Сок в порции овощей и фруктов здесь отдельно не засчитывается.</p>
         <div class="day-summary-sources">
           <a href="https://www.nationalacademies.org/read/26818/chapter/7" target="_blank" rel="noopener noreferrer">Оценка энергии · National Academies</a>
           <a href="https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-macronutrients.html" target="_blank" rel="noopener noreferrer">Диапазоны БЖУ · Health Canada</a>
+          <a href="https://www.who.int/news/item/17-07-2023-who-updates-guidelines-on-fats-and-carbohydrates" target="_blank" rel="noopener noreferrer">Трансжиры · ВОЗ</a>
+          <a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/small-entity-compliance-guide-trans-fatty-acids-nutrition-labeling-nutrient-content-claims-and" target="_blank" rel="noopener noreferrer">Округление на этикетках США · FDA</a>
           <a href="https://www.who.int/news-room/fact-sheets/detail/healthy-diet" target="_blank" rel="noopener noreferrer">Свободные сахара · ВОЗ</a>
         </div>
       </details>
@@ -307,6 +321,9 @@
         </label>
         <p class="store-product-serving"></p>
         <p class="store-product-macros"></p>
+        <p class="store-product-ranked" hidden></p>
+        <p class="store-product-unsaturated-fat" hidden></p>
+        <p class="store-product-trans-fat" hidden></p>
         <p class="store-product-sugar"></p>
         <p class="store-product-hint" hidden></p>
         <a class="store-product-source" target="_blank" rel="noopener noreferrer"></a>

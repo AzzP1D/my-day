@@ -439,21 +439,20 @@ footer { margin-block: 19px 24px; color: var(--secondary); font-size: 12px; line
   box-shadow: 0 12px 32px #0917470c;
 }
 .day-summary-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
+  align-items: center;
+  gap: 18px;
   padding: 24px;
   border-radius: 19px 19px 0 0;
   background: linear-gradient(110deg, #0d2253, #1746a2);
   color: #fff;
 }
-.day-summary-header > div { flex: 1 1 260px; }
 .day-summary-header h1 { font-size: clamp(24px, 5vw, 38px); }
-.day-summary-header p { max-width: 470px; margin-top: 6px; color: #d3e4ff; font-size: 14px; line-height: 1.4; }
+.day-summary-intro > p { max-width: 470px; margin-top: 6px; color: #d3e4ff; font-size: 14px; line-height: 1.4; }
 .day-summary-edit {
   min-height: 44px;
+  margin-top: 14px;
   padding: 8px 13px;
   border: 1px solid #b7d2fa99;
   border-radius: 11px;
@@ -485,7 +484,17 @@ footer { margin-block: 19px 24px; color: var(--secondary); font-size: 12px; line
 .day-produce h3 { margin-bottom: 4px; font-size: 15px; }
 #day-produce-total { font-weight: 700; }
 #day-produce-guide { margin-top: 4px; color: var(--secondary); font-size: 13px; }
-.day-nutrients { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.day-nutrients { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; }
+.day-nutrient-group {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--paper);
+}
+.day-nutrient-group .day-nutrient { border: 0; border-radius: 0; }
+.day-nutrient-group .day-nutrient + .day-nutrient { border-top: 1px solid var(--border); }
 .day-nutrient {
   --nutrient-accent: #2861ba;
   padding: 11px 13px;
@@ -500,7 +509,6 @@ footer { margin-block: 19px 24px; color: var(--secondary); font-size: 12px; line
   background: #fffcf5;
 }
 .day-nutrient[data-nutrient="freeSugar"] {
-  grid-column: 1 / -1;
   border-color: #b7cbee;
   background: #f0f6ff;
 }
@@ -517,7 +525,12 @@ footer { margin-block: 19px 24px; color: var(--secondary); font-size: 12px; line
   50% { box-shadow: 0 0 0 3px #b9223c45; }
 }
 .day-nutrient h3 { font-size: 13px; }
+.day-nutrient:is([data-nutrient="protein"], [data-nutrient="fat"], [data-nutrient="carbs"]) h3 {
+  font-size: 20px;
+  line-height: 1.25;
+}
 .day-nutrient-value { margin-top: 4px; font-size: clamp(15px, 3.2vw, 20px); font-weight: 750; }
+.day-nutrient:is([data-nutrient="transFat"], [data-nutrient="unsaturatedFat"]) .day-nutrient-value { font-size: 15px; }
 .day-nutrient-target, .day-nutrient-eaten { margin-top: 2px; color: var(--secondary); font-size: 12px; }
 .day-nutrient-eaten { font-weight: 700; }
 .day-nutrient-meter {
@@ -539,6 +552,37 @@ footer { margin-block: 19px 24px; color: var(--secondary); font-size: 12px; line
 .day-meter-threshold { position: absolute; inset: -2px auto -2px var(--nutrient-threshold); width: 2px; background: #526785; }
 .day-nutrient-difference { margin-top: 5px; color: var(--nutrient-accent); font-size: 12px; font-weight: 700; line-height: 1.35; }
 .day-nutrient-headroom { margin-top: 3px; color: var(--secondary); font-size: 12px; line-height: 1.35; }
+#day-summary-energy .day-nutrient {
+  --nutrient-accent: #bbdefe;
+  padding: 14px 16px;
+  border-color: #9dc1f47a;
+  background: #102b62;
+}
+#day-summary-energy .day-nutrient:is([data-state="above"], [data-state="partial-above"]) {
+  --nutrient-accent: #ffda9d;
+  border-color: #ffda9d;
+}
+#day-summary-energy h3 { color: #d3e4ff; font-size: 14px; }
+#day-summary-energy .day-nutrient-value {
+  font-size: clamp(22px, 3.2vw, 32px);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.day-energy-portions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 6px 0;
+}
+.day-energy-plan {
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+#day-summary-energy :is(.day-nutrient-target, .day-nutrient-eaten) { margin-top: 0; color: #d3e4ff; }
+#day-summary-energy .day-nutrient-meter { background: #496594; }
+#day-summary-energy .day-meter-threshold { background: #e4efff; }
 .day-summary-advice h3 { margin-bottom: 5px; font-size: 15px; }
 .day-eaten {
   padding: 11px 13px;
@@ -563,7 +607,7 @@ footer { margin-block: 19px 24px; color: var(--secondary); font-size: 12px; line
 .store-heading p { margin-top: 4px; color: var(--secondary); font-size: 13px; line-height: 1.4; }
 .store-toolbar { display: grid; gap: 5px; padding: 11px 13px 9px; background: #eef4fe; }
 .store-toolbar label { font-size: 13px; font-weight: 700; }
-.store-toolbar input {
+.store-toolbar :is(input, select) {
   width: 100%;
   min-width: 0;
   min-height: 44px;
@@ -574,7 +618,7 @@ footer { margin-block: 19px 24px; color: var(--secondary); font-size: 12px; line
   color: inherit;
   font: inherit;
 }
-.store-toolbar input:focus-visible { outline: 2px solid var(--sapphire); outline-offset: 2px; }
+.store-toolbar :is(input, select):focus-visible { outline: 2px solid var(--sapphire); outline-offset: 2px; }
 .store-toolbar p, .store-empty-results { color: var(--secondary); font-size: 13px; }
 .store-empty-results { padding: 0 13px 12px; }
 .store-manual {
@@ -640,7 +684,8 @@ footer { margin-block: 19px 24px; color: var(--secondary); font-size: 12px; line
 }
 .store-product.store-in-plan { border-color: #91b6f1; }
 .store-product h3 { font-size: 14px; line-height: 1.3; }
-.store-product-category, .store-product-macros, .store-product-sugar, .store-product-source, .store-product-hint {
+.store-product-category, .store-product-macros, .store-product-ranked, .store-product-unsaturated-fat,
+.store-product-trans-fat, .store-product-sugar, .store-product-source, .store-product-hint {
   color: var(--secondary);
   font-size: 12px;
   line-height: 1.4;
@@ -709,7 +754,7 @@ footer { margin-block: 19px 24px; color: var(--secondary); font-size: 12px; line
   content: "";
   transition: width 420ms ease-out, background-color 200ms ease;
 }
-.day-nutrient[data-nutrient="freeSugar"] .day-nutrient-meter::before,
+.day-nutrient:is([data-nutrient="freeSugar"], [data-nutrient="transFat"]) .day-nutrient-meter::before,
 .store-mini-meter[data-nutrient="freeSugar"] i::before {
   position: absolute;
   inset: 0 auto 0 0;
@@ -770,6 +815,7 @@ footer { margin-block: 19px 24px; color: var(--secondary); font-size: 12px; line
 
 @media (max-width: 690px) {
   .energy-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .day-summary-header { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 }
 
 @media (max-width: 530px) {
